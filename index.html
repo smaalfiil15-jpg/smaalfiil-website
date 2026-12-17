@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SMA AL-FIIL - For The Brighter Future</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&family=Dancing+Script:wght@700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<meta name="description" content="Website resmi SMA AL-FIIL, Kutawaringin, Kabupaten Bandung. Profil, berita, ekstrakurikuler, galeri, dan pendaftaran.">
+<meta name="theme-color" content="#0a1f44">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2748%27 fill=%27%230a1f44%27/%3E%3Ctext x=%2750%27 y=%2766%27 font-size=%2744%27 font-family=%27serif%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%23f0c040%27%3EAF%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -23,6 +26,7 @@
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 html { scroll-behavior:smooth; }
+section[id] { scroll-margin-top:70px; }
 body { 
   font-family:'Crimson Pro',serif; 
   background:var(--krem); 
@@ -258,7 +262,6 @@ body {
 }
 .hero-bg {
   position:absolute; inset:0;
-  background-image:url('');
   background-size:cover; background-position:center;
   opacity:0.15;
   transition:opacity 0.5s;
@@ -832,9 +835,27 @@ footer a { color:var(--emas-muda); text-decoration:none; }
   .admin-sidebar { width:200px; }
   .admin-main { padding:1rem; }
 }
+/* Navigasi admin di HP: sidebar jadi bar horizontal (sebelumnya disembunyikan total) */
 @media(max-width:600px){
-  .admin-sidebar { display:none; }
-  #adminPanel.open { flex-direction:column; }
+  #adminPanel { flex-direction:column !important; }
+  .admin-sidebar {
+    width:100%; flex-direction:row; align-items:center;
+    border-right:none; border-bottom:1px solid rgba(255,255,255,0.08);
+    overflow-x:auto; overflow-y:hidden; flex-shrink:0;
+  }
+  .admin-sidebar-header { display:none; }
+  .admin-menu { display:flex; flex-direction:row; padding:0; flex:1; }
+  .admin-menu li { flex-shrink:0; }
+  .admin-menu li a, .admin-menu li button {
+    white-space:nowrap; padding:14px 14px; font-size:0.82rem; width:auto;
+  }
+  .admin-menu li a:hover, .admin-menu li button:hover,
+  .admin-menu li a.active, .admin-menu li button.active { padding-left:14px; }
+  .admin-menu li a.active, .admin-menu li button.active {
+    border-left:none; border-bottom:3px solid var(--emas);
+  }
+  .admin-logout-btn { margin:6px 8px; padding:8px 12px !important; }
+  .admin-main { padding:1rem; }
 }
 
 /* ===== LIGHTBOX ===== */
@@ -896,7 +917,7 @@ footer a { color:var(--emas-muda); text-decoration:none; }
   </ul>
   <div style="display:flex;align-items:center;gap:0.5rem">
     <!-- Tombol admin disembunyikan. Akses: klik logo 5x atau tekan Ctrl+Shift+A -->
-    <button class="hamburger" onclick="toggleMenu()" id="hamburger">
+    <button class="hamburger" onclick="toggleMenu()" id="hamburger" aria-label="Buka menu navigasi">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -1300,7 +1321,7 @@ footer a { color:var(--emas-muda); text-decoration:none; }
     Jln. Gajah Eretan No. 19, Gajah Mekar – Kutawaringin, Kab. Bandung
   </div>
   <div style="font-size:0.8rem;margin-top:1rem;border-top:1px solid rgba(255,255,255,0.1);padding-top:1rem">
-    © 2024 SMA AL-FIIL. All rights reserved. | 
+    <span id="footerCopy" style="cursor:default">©</span> <span id="footerYear">2024</span> SMA AL-FIIL. All rights reserved. | 
     <span style="color:var(--emas-muda);cursor:pointer" onclick="bukaEmail()">smaalfiil15&#64;gmail&#46;com</span>
   </div>
 </footer>
@@ -1326,8 +1347,8 @@ footer a { color:var(--emas-muda); text-decoration:none; }
     </div>
     <div id="loginAlert"></div>
     <div class="form-group">
-      <label class="form-label">Username</label>
-      <input type="text" class="form-input" id="loginUser" placeholder="admin" autocomplete="username">
+      <label class="form-label">Email Admin</label>
+      <input type="email" class="form-input" id="loginUser" placeholder="email@contoh.com" autocomplete="username">
     </div>
     <div class="form-group">
       <label class="form-label">Password</label>
@@ -1704,26 +1725,26 @@ footer a { color:var(--emas-muda); text-decoration:none; }
 // ============================================================
 const CONFIG = {
   // Supabase (dari https://supabase.com → Project Settings → API)
-  SUPABASE_URL: 'https://upnxnrejizqhmlhtkwlg.supabase.co',
-  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVwbnhucmVqaXpxaG1saHRrd2xnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyNTk4OTgsImV4cCI6MjA4NzgzNTg5OH0.iN2YaDGEjBll9w2jee84rZSuxs8IYVlhGVCwM_MD3G0',
+  SUPABASE_URL: 'https://lycsqdodwvqdthzjjekx.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5Y3NxZG9kd3ZxZHRoempqZWt4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0Njc2MTQsImV4cCI6MjExMzA0MzYxNH0.LvhSvKmJwcPBmvI2hnWaiCqHC18BE3A3tepu1etgosY',
   
   // Cloudinary (dari https://cloudinary.com → Dashboard)
   CLOUDINARY_CLOUD_NAME: 'ddiwgrbz9',
-  CLOUDINARY_UPLOAD_PRESET: 'sma_alfiil_preset', // buat unsigned preset di Cloudinary
-  
-  // Admin credentials (tersimpan di Supabase, default awal di sini)
-  ADMIN_DEFAULT_USER: 'admin',
-  ADMIN_DEFAULT_PASS: 'alfiil2024'
+  CLOUDINARY_UPLOAD_PRESET: 'sma_alfiil_preset' // unsigned preset di Cloudinary
+  // Login admin lewat Supabase Auth (tidak ada password di kode)
 };
 // ============================================================
 
 // Init Supabase
-const { createClient } = supabase;
-let sb;
+let sb = null;
 try {
-  sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+  if (window.supabase && window.supabase.createClient) {
+    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+  } else {
+    console.warn('Library Supabase gagal dimuat (CDN diblokir / offline).');
+  }
 } catch(e) {
-  console.warn('Supabase belum dikonfigurasi');
+  console.warn('Supabase belum dikonfigurasi', e);
 }
 
 // State
@@ -1761,7 +1782,7 @@ async function loadAll() {
 async function checkSupabaseStatus() {
   const el = document.getElementById('supabaseStatus');
   if (!sb || CONFIG.SUPABASE_URL.includes('YOUR_PROJECT')) {
-    el.textContent = '❌ Belum dikonfigurasi — Edit CONFIG di script';
+    el.textContent = '❌ Supabase tidak tersedia (CDN gagal / CONFIG belum diisi)';
     el.style.color = '#ef4444';
     return;
   }
@@ -1834,7 +1855,10 @@ async function uploadToCloudinary(file) {
   const res = await fetch('https://api.cloudinary.com/v1_1/' + CONFIG.CLOUDINARY_CLOUD_NAME + '/image/upload', {
     method: 'POST', body: fd
   });
-  if (!res.ok) throw new Error('Upload foto gagal');
+  if (!res.ok) {
+    var em = ''; try { em = (await res.json()).error.message; } catch(e) {}
+    throw new Error('Upload foto gagal' + (em ? ': ' + em : ''));
+  }
   const json = await res.json();
   return json.secure_url;
 }
@@ -1854,7 +1878,10 @@ async function uploadVideoToCloudinary(file) {
   const res = await fetch('https://api.cloudinary.com/v1_1/' + CONFIG.CLOUDINARY_CLOUD_NAME + '/video/upload', {
     method: 'POST', body: fd
   });
-  if (!res.ok) throw new Error('Upload video gagal — cek ukuran file (maks 100MB)');
+  if (!res.ok) {
+    var em2 = ''; try { em2 = (await res.json()).error.message; } catch(e) {}
+    throw new Error('Upload video gagal' + (em2 ? ': ' + em2 : ' — cek ukuran file (maks 100MB)'));
+  }
   const json = await res.json();
   return json.secure_url;
 }
@@ -1867,6 +1894,7 @@ async function loadBerita() {
   var grid = document.getElementById('newsGrid');
   if (!rows.length) {
     grid.innerHTML = '<div class="loading" style="color:var(--abu)">Belum ada berita.</div>';
+    document.getElementById('statBerita').textContent = '0';
     return;
   }
 
@@ -1885,9 +1913,9 @@ async function loadBerita() {
     }
     var mediaHtml = '';
     if (b.video) {
-      mediaHtml = '<video src="' + b.video + '" class="news-img" style="width:100%;height:200px;object-fit:cover;display:block" muted playsinline loop onmouseenter="this.play()" onmouseleave="this.pause()"></video>';
+      mediaHtml = '<video src="' + escAttr(b.video) + '" class="news-img" style="width:100%;height:200px;object-fit:cover;display:block" muted playsinline loop preload="metadata" onmouseenter="this.play()" onmouseleave="this.pause()"></video>';
     } else if (firstFoto) {
-      mediaHtml = '<img src="' + firstFoto + '" class="news-img" style="width:100%;height:200px;object-fit:cover;display:block" loading="lazy" alt="">';
+      mediaHtml = '<img src="' + escAttr(cld(firstFoto, 600)) + '" class="news-img" style="width:100%;height:200px;object-fit:cover;display:block" loading="lazy" alt="">';
     } else {
       mediaHtml = '<div class="news-img-placeholder">📰</div>';
     }
@@ -1921,24 +1949,25 @@ async function loadEkskul() {
   const grid = document.getElementById('ekskulGrid');
   if (!rows.length) {
     grid.innerHTML = '<div class="loading" style="color:var(--abu)">Belum ada data ekskul.</div>';
+    document.getElementById('statEkskul').textContent = '0';
     return;
   }
   grid.innerHTML = rows.map(function(e) {
     var media = '';
     if (e.video) {
-      media = '<div style="position:relative"><video src="'+e.video+'" style="width:100%;height:180px;object-fit:cover;display:block" muted playsinline loop onmouseenter="this.play()" onmouseleave="this.pause();this.currentTime=0"></video><div style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,0.6);color:#fff;font-size:0.65rem;padding:2px 7px;border-radius:8px">▶ Video</div></div>';
+      media = '<div style="position:relative"><video src="'+escAttr(e.video)+'" style="width:100%;height:180px;object-fit:cover;display:block" muted playsinline loop onmouseenter="this.play()" onmouseleave="this.pause();this.currentTime=0"></video><div style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,0.6);color:#fff;font-size:0.65rem;padding:2px 7px;border-radius:8px">▶ Video</div></div>';
     } else if (e.foto) {
       var fotos = [];
       try { fotos = JSON.parse(e.foto); if (!Array.isArray(fotos)) fotos = [e.foto]; } catch(err) { fotos = [e.foto]; }
       if (fotos.length > 1) {
         var sid = 'se_'+e.id;
         media = '<div id="'+sid+'" style="position:relative;height:180px;overflow:hidden">' +
-          fotos.map(function(u,i){ return '<img src="'+u+'" style="position:absolute;inset:0;width:100%;height:180px;object-fit:cover;transition:opacity 0.4s;opacity:'+(i===0?1:0)+'" loading="lazy">'; }).join('') +
+          fotos.map(function(u,i){ return '<img src="'+escAttr(cld(u,600))+'" style="position:absolute;inset:0;width:100%;height:180px;object-fit:cover;transition:opacity 0.4s;opacity:'+(i===0?1:0)+'" loading="lazy">'; }).join('') +
           '<div style="position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:3px">' +
           fotos.map(function(_,i){ return '<div style="width:5px;height:5px;border-radius:50%;background:'+(i===0?'#fff':'rgba(255,255,255,0.5)')+';cursor:pointer" onclick="goSlide(&quot;'+sid+'&quot;,'+i+')"></div>'; }).join('') +
           '</div><div style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,0.6);color:#fff;font-size:0.65rem;padding:2px 7px;border-radius:8px">📷 '+fotos.length+'</div></div>';
       } else {
-        media = '<img src="'+fotos[0]+'" style="width:100%;height:180px;object-fit:cover;display:block" loading="lazy">';
+        media = '<img src="'+escAttr(cld(fotos[0],600))+'" style="width:100%;height:180px;object-fit:cover;display:block" loading="lazy">';
       }
     } else {
       media = '<div class="ekskul-img-placeholder">'+getEkskulEmoji(e.nama)+'</div>';
@@ -1961,17 +1990,18 @@ async function loadGaleri() {
     return;
   }
   grid.innerHTML = rows.map(function(g) {
-    var onclick = g.video ? "openLightboxVideo('" + g.video + "')" : "openLightbox('" + g.foto + "')";
+    var onclick = g.video ? "openLightboxVideo(this.dataset.src)" : "openLightbox(this.dataset.src)";
+    var dsrc = escAttr(g.video || g.foto || '');
     var media = '';
     if (g.video) {
-      media = '<video src="' + g.video + '" style="width:100%;height:100%;object-fit:cover" muted playsinline loop onmouseenter="this.play()" onmouseleave="this.pause()"></video>' +
+      media = '<video src="' + escAttr(g.video) + '" style="width:100%;height:100%;object-fit:cover" muted playsinline loop onmouseenter="this.play()" onmouseleave="this.pause()"></video>' +
               '<div style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,0.6);color:#fff;font-size:0.65rem;padding:2px 7px;border-radius:8px">▶ Video</div>';
     } else if (g.foto) {
-      media = '<img src="' + g.foto + '" alt="' + escHtml(g.caption||'') + '" loading="lazy">';
+      media = '<img src="' + escAttr(cld(g.foto, 500)) + '" alt="' + escHtml(g.caption||'') + '" loading="lazy">';
     } else {
       media = '<div class="galeri-placeholder">🖼</div>';
     }
-    return '<div class="galeri-item" onclick="' + onclick + '" style="position:relative">' +
+    return '<div class="galeri-item" data-src="' + dsrc + '" onclick="' + onclick + '" style="position:relative">' +
       media +
       '<div class="galeri-overlay">' + (g.video ? '▶' : '🔍') + '</div>' +
       '</div>';
@@ -1983,6 +2013,7 @@ async function loadGuru() {
   const grid = document.getElementById('guruGrid');
   if (!rows.length) {
     grid.innerHTML = '<div class="loading" style="color:var(--abu)">Belum ada data guru.</div>';
+    document.getElementById('statGuru').textContent = '0';
     return;
   }
   // Sort: Kepala Sekolah first
@@ -1993,7 +2024,7 @@ async function loadGuru() {
   });
   grid.innerHTML = rows.map(function(g) {
     var foto = g.foto
-      ? '<img src="' + g.foto + '" alt="' + escHtml(g.nama) + '">'
+      ? '<img src="' + escAttr(cld(g.foto, 300)) + '" alt="' + escHtml(g.nama) + '" loading="lazy">'
       : '👤';
     return '<div class="guru-card">' +
       '<div class="guru-photo">' + foto + '</div>' +
@@ -2298,11 +2329,12 @@ async function saveBerita() {
       }
     }
 
-    const obj = { judul, isi, foto, video, tanggal: new Date().toISOString() };
+    const obj = { judul, isi, foto, video };
     if (id) {
       await dbUpdate('berita', id, obj);
       showToast('✅ Berita berhasil diperbarui!');
     } else {
+      obj.tanggal = new Date().toISOString();
       await dbInsert('berita', obj);
       showToast('✅ Berita berhasil ditambahkan!');
     }
@@ -2590,6 +2622,8 @@ async function editBerita(id) {
   document.getElementById('beritaModalTitle').textContent = 'Edit Berita';
   document.getElementById('beritaJudul').value = b.judul;
   document.getElementById('beritaIsi').value = b.isi||'';
+  clearMultiPhotos('berita');
+  var _bv = document.getElementById('beritaVideo'); if (_bv) _bv.value = '';
   editingBeritaImg = b.foto;
   editingBeritaVideo = b.video;
   if (b.video) {
@@ -2620,6 +2654,8 @@ async function editEkskul(id) {
   document.getElementById('ekskulNama').value = e.nama;
   document.getElementById('ekskulDesc').value = e.deskripsi||'';
   document.getElementById('ekskulJadwal').value = e.jadwal||'';
+  clearMultiPhotos('ekskul');
+  var _ev = document.getElementById('ekskulVideo'); if (_ev) _ev.value = '';
   editingEkskulImg = e.foto;
   editingEkskulVideo = e.video;
   if (e.video) {
@@ -2628,8 +2664,11 @@ async function editEkskul(id) {
     prev.src = e.video; prev.style.display = 'block';
   } else if (e.foto) {
     setMediaMode('ekskul', 'foto');
-    const prev = document.getElementById('ekskulFotoPreview');
-    prev.src = e.foto; prev.style.display = 'block';
+    var pf = e.foto;
+    try { var arrE = JSON.parse(e.foto); if (Array.isArray(arrE) && arrE.length) pf = arrE[0]; } catch(err) {}
+    document.getElementById('ekskulFotoPreview').innerHTML = '<div class="multi-preview-item"><img src="' + escAttr(pf) + '"></div>';
+    var cE = document.getElementById('ekskulFotoCount');
+    if (cE) { cE.style.display = 'inline-block'; cE.textContent = 'Foto tersimpan'; }
   }
   openModal('ekskulModal');
 }
@@ -2647,7 +2686,7 @@ async function editGuru(id) {
   editingGuruImg = g.foto;
   if (g.foto) {
     const prev = document.getElementById('guruFotoPreview');
-    prev.src = g.foto; prev.style.display = 'block;border-radius:50%;width:100px;height:100px';
+    prev.src = g.foto; prev.style.display = 'block';
     prev.style.borderRadius = '50%';
     prev.style.width = '100px'; prev.style.height = '100px';
   }
@@ -2664,8 +2703,11 @@ function openBeritaForm() {
   document.getElementById('beritaIsi').value = '';
   document.getElementById('beritaFoto').value = '';
   clearMultiPhotos('berita');
-  document.getElementById('beritaFotoPreview').style.display = 'none';
   editingBeritaImg = null;
+  editingBeritaVideo = null;
+  var bv = document.getElementById('beritaVideo'); if (bv) bv.value = '';
+  var bvp = document.getElementById('beritaVideoPreview'); if (bvp) { bvp.removeAttribute('src'); bvp.style.display = 'none'; }
+  setMediaMode('berita', 'foto');
   openModal('beritaModal');
 }
 
@@ -2677,8 +2719,11 @@ function openEkskulForm() {
   document.getElementById('ekskulJadwal').value = '';
   document.getElementById('ekskulFoto').value = '';
   clearMultiPhotos('ekskul');
-  document.getElementById('ekskulFotoPreview').style.display = 'none';
   editingEkskulImg = null;
+  editingEkskulVideo = null;
+  var ev = document.getElementById('ekskulVideo'); if (ev) ev.value = '';
+  var evp = document.getElementById('ekskulVideoPreview'); if (evp) { evp.removeAttribute('src'); evp.style.display = 'none'; }
+  setMediaMode('ekskul', 'foto');
   openModal('ekskulModal');
 }
 
@@ -2733,14 +2778,6 @@ function setBgMode(mode) {
   }
 }
 
-function handleGaleriUpload(input) {
-  const file = input.files[0];
-  if (!file) return;
-  const prev = document.getElementById('previewGaleri');
-  const reader = new FileReader();
-  reader.onload = e => { prev.src = e.target.result; prev.style.display = 'block'; };
-  reader.readAsDataURL(file);
-}
 
 function previewImg(input, previewId) {
   const file = input.files[0];
@@ -2912,13 +2949,6 @@ function handleGaleriVideoUpload(input) {
   prev.play().catch(function(){});
 }
 
-// Video lightbox
-function openVideoLightbox(src) {
-  var lb = document.getElementById('lightbox');
-  lb.innerHTML = '<button id="lightbox-close" onclick="closeLightbox()" style="position:absolute;top:1rem;right:1.5rem;color:white;font-size:2rem;cursor:pointer;background:none;border:none">✕</button>'
-    + '<video src="' + src + '" controls autoplay style="max-width:90vw;max-height:85vh;border-radius:8px" onclick="event.stopPropagation()"></video>';
-  lb.classList.add('open');
-}
 
 // ============================================================
 // PASSWORD CHANGE
@@ -2927,37 +2957,25 @@ async function changePassword() {
   const lama = document.getElementById('passLama').value;
   const baru = document.getElementById('passBaru').value;
   const konfirm = document.getElementById('passKonfirm').value;
-  
+
   if (!lama || !baru || !konfirm) return showPassAlert('Semua field harus diisi', true);
   if (baru !== konfirm) return showPassAlert('Password baru tidak cocok', true);
-  if (baru.length < 6) return showPassAlert('Password minimal 6 karakter', true);
-  
-  // Cek password lama
-  let storedPass = CONFIG.ADMIN_DEFAULT_PASS;
-  try {
-    if (sb && !CONFIG.SUPABASE_URL.includes('YOUR_PROJECT')) {
-      const rows = await dbSelect('settings');
-      const map = {};
-      rows.forEach(r => map[r.key] = r.value);
-      if (map.admin_password) storedPass = map.admin_password;
-    }
-  } catch(e) { /* pakai default */ }
-
-  if (lama !== storedPass) return showPassAlert('Password lama salah!', true);
+  if (baru.length < 8) return showPassAlert('Password minimal 8 karakter', true);
+  if (!sb) return showPassAlert('Supabase tidak tersedia', true);
 
   try {
-    if (sb && !CONFIG.SUPABASE_URL.includes('YOUR_PROJECT')) {
-      await dbUpsert('settings', { key: 'admin_password', value: baru });
-      showPassAlert('✅ Password berhasil diubah!', false);
-    } else {
-      // Simpan sementara di memori jika Supabase belum dikonfigurasi
-      CONFIG.ADMIN_DEFAULT_PASS = baru;
-      showPassAlert('✅ Password diubah (sesi ini saja — hubungkan Supabase agar permanen)', false);
-    }
+    const sess = await sb.auth.getSession();
+    const email = sess && sess.data && sess.data.session ? sess.data.session.user.email : null;
+    if (!email) return showPassAlert('Sesi berakhir, silakan login ulang', true);
+    const chk = await sb.auth.signInWithPassword({ email: email, password: lama });
+    if (chk.error) return showPassAlert('Password lama salah!', true);
+    const up = await sb.auth.updateUser({ password: baru });
+    if (up.error) throw up.error;
+    showPassAlert('✅ Password berhasil diubah!', false);
     document.getElementById('passLama').value = '';
     document.getElementById('passBaru').value = '';
     document.getElementById('passKonfirm').value = '';
-  } catch(e) {
+  } catch (e) {
     showPassAlert('❌ ' + e.message, true);
   }
 }
@@ -2973,46 +2991,42 @@ function showPassAlert(msg, isError) {
 // ============================================================
 // LOGIN
 // ============================================================
-function doLogin() {
-  var user = document.getElementById('loginUser').value.trim();
+async function doLogin() {
+  var email = document.getElementById('loginUser').value.trim();
   var pass = document.getElementById('loginPass').value;
   var alertEl = document.getElementById('loginAlert');
+  var btn = document.getElementById('loginBtn');
 
-  if (!user || !pass) {
-    alertEl.innerHTML = '<div class="alert-box alert-error">Username dan password harus diisi!</div>';
+  if (!email || !pass) {
+    alertEl.innerHTML = '<div class="alert-box alert-error">Email dan password harus diisi!</div>';
     return;
   }
-
+  if (!sb) {
+    alertEl.innerHTML = '<div class="alert-box alert-error">Koneksi Supabase tidak tersedia. Periksa internet / CDN, lalu muat ulang halaman.</div>';
+    return;
+  }
   alertEl.innerHTML = '';
-
-  // Cek kredensial dari Supabase dulu, kalau gagal pakai default
-  function checkLogin(storedUser, storedPass) {
-    if (user === storedUser && pass === storedPass) {
-      isLoggedIn = true;
-      sessionStorage.setItem('alfiil_admin', '1');
-      closeLogin();
-      openAdmin();
-    } else {
-      alertEl.innerHTML = '<div class="alert-box alert-error">❌ Username atau password salah!<br><small>Default: admin / alfiil2024</small></div>';
-    }
+  btn.disabled = true; btn.textContent = 'Memeriksa...';
+  try {
+    var r = await sb.auth.signInWithPassword({ email: email, password: pass });
+    if (r.error) throw r.error;
+    isLoggedIn = true;
+    closeLogin();
+    openAdmin();
+  } catch (e) {
+    alertEl.innerHTML = '<div class="alert-box alert-error">❌ Email atau password salah.</div>';
   }
-
-  if (sb && !CONFIG.SUPABASE_URL.includes('YOUR_PROJECT')) {
-    dbSelect('settings').then(function(rows) {
-      var map = {};
-      rows.forEach(function(r){ map[r.key] = r.value; });
-      var su = map.admin_username || CONFIG.ADMIN_DEFAULT_USER;
-      var sp = map.admin_password || CONFIG.ADMIN_DEFAULT_PASS;
-      checkLogin(su, sp);
-    }).catch(function() {
-      checkLogin(CONFIG.ADMIN_DEFAULT_USER, CONFIG.ADMIN_DEFAULT_PASS);
-    });
-  } else {
-    checkLogin(CONFIG.ADMIN_DEFAULT_USER, CONFIG.ADMIN_DEFAULT_PASS);
-  }
+  btn.disabled = false; btn.textContent = 'Masuk';
 }
 
-function openLogin() {
+async function openLogin() {
+  // Jika sesi Supabase masih aktif, langsung masuk panel admin
+  try {
+    if (sb) {
+      var sess = await sb.auth.getSession();
+      if (sess && sess.data && sess.data.session) { isLoggedIn = true; openAdmin(); return; }
+    }
+  } catch (e) {}
   var m = document.getElementById('loginModal');
   m.style.display = 'flex';
   document.getElementById('loginUser').value = '';
@@ -3041,7 +3055,7 @@ function openAdmin() {
 function closeAdmin() {
   document.getElementById('adminPanel').style.display = 'none';
   isLoggedIn = false;
-  sessionStorage.removeItem('alfiil_admin');
+  try { if (sb) sb.auth.signOut(); } catch (e) {}
 }
 
 function showAdmin(sec) {
@@ -3185,6 +3199,29 @@ document.querySelectorAll('.nav-links a').forEach(a => {
   });
 });
 
+
+// ============================================================
+// HELPER TAMBAHAN
+// ============================================================
+function escAttr(str) { return escHtml(str); }
+
+// Slideshow ekskul (sebelumnya goSlide tidak pernah didefinisikan -> error klik)
+function goSlide(id, idx) {
+  var box = document.getElementById(id);
+  if (!box) return;
+  var imgs = box.querySelectorAll('img');
+  var dots = box.querySelectorAll('div[onclick]');
+  imgs.forEach(function(im, i){ im.style.opacity = (i === idx ? 1 : 0); });
+  dots.forEach(function(d, i){ d.style.background = (i === idx ? '#fff' : 'rgba(255,255,255,0.5)'); });
+}
+
+// Optimasi gambar Cloudinary (auto format/kualitas + lebar maksimal)
+function cld(url, w) {
+  if (!url || url.indexOf('res.cloudinary.com') === -1 || url.indexOf('/upload/') === -1) return url;
+  if (url.indexOf('/upload/f_auto') !== -1) return url;
+  return url.replace('/upload/', '/upload/f_auto,q_auto,w_' + (w || 800) + '/');
+}
+
 // ============================================================
 // UTILITIES
 // ============================================================
@@ -3280,13 +3317,22 @@ document.addEventListener('click', function(e) {
   }, { passive: true });
 })();
 
-// --- CARA 4: Ctrl + Shift + A ---
-document.addEventListener('keydown', function(e) {
-  if (e.ctrlKey && e.shiftKey && e.key === 'A') {
-    e.preventDefault();
-    openLogin();
-  }
-});
+// --- CARA 4: ketuk logo / © footer 5x ---
+// Ctrl+Shift+A dihapus: dipakai browser (Chrome = cari tab, Firefox = Add-ons), tidak bisa dicegat.
+// Pengganti yang andal: ketuk logo / tanda © di footer 5x (HP & laptop).
+function _multiTap(el, n, ms) {
+  if (!el) return;
+  var c = 0, t = null;
+  el.addEventListener('click', function() {
+    c++; clearTimeout(t);
+    if (c >= n) { c = 0; openLogin(); }
+    else { t = setTimeout(function(){ c = 0; }, ms); }
+  });
+}
+_multiTap(document.getElementById('navLogo'), 5, 2500);
+_multiTap(document.getElementById('heroLogoWrap'), 5, 2500);
+_multiTap(document.getElementById('footerCopy'), 5, 2500);
+var _fy = document.getElementById('footerYear'); if (_fy) _fy.textContent = new Date().getFullYear();
 
 // --- CARA 5: URL parameter ?adminpage=1 ---
 (function() {
@@ -3302,6 +3348,16 @@ document.addEventListener('keydown', function(e) {
     }
   }
 })();
+
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Escape') return;
+  closeLightbox();
+  ['loginModal','beritaModal','ekskulModal','guruModal'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el && el.style.display !== 'none') { id === 'loginModal' ? closeLogin() : closeModal(id); }
+  });
+  document.querySelectorAll('body > .modal-overlay').forEach(function(o){ if (o.id !== 'loginModal') o.remove(); });
+});
 
 // EMAIL HANDLER (anti Cloudflare encoding)
 function bukaEmail() {
