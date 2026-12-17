@@ -1408,7 +1408,7 @@ footer a { color:var(--emas-muda); text-decoration:none; }
         <div class="admin-card-title">ℹ️ Info Konfigurasi Supabase</div>
         <div style="color:rgba(255,255,255,0.5);font-size:0.85rem;line-height:1.8">
           Status Koneksi Supabase: <span id="supabaseStatus" style="color:var(--emas)">⏳ Mengecek...</span><br>
-          Status Cloudinary: <span id="cloudinaryStatus" style="color:var(--emas)">⚙ Lihat panduan konfigurasi</span><br><br>
+          Status Cloudinary: <span id="cloudinaryStatus" style="color:var(--emas)">⏳ Belum diuji</span> <button class="btn-edit" style="margin-left:8px" onclick="testCloudinary()">Tes Upload</button><br><br>
           <span style="color:rgba(255,255,255,0.3)">Edit file <code style="color:var(--emas)">CONFIG</code> di bagian atas script untuk mengatur Supabase URL & Key dan Cloudinary Cloud Name.</span>
         </div>
       </div>
@@ -3199,6 +3199,28 @@ document.querySelectorAll('.nav-links a').forEach(a => {
   });
 });
 
+
+
+// Tes nyata koneksi Cloudinary: upload gambar 1x1 piksel memakai preset yang sama
+async function testCloudinary() {
+  var el = document.getElementById('cloudinaryStatus');
+  el.style.color = 'var(--emas)'; el.textContent = '⏳ Menguji...';
+  try {
+    var bin = atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var fd = new FormData();
+    fd.append('file', new Blob([arr], { type: 'image/png' }), 'tes.png');
+    fd.append('upload_preset', CONFIG.CLOUDINARY_UPLOAD_PRESET);
+    fd.append('folder', 'sma_alfiil/tes');
+    var res = await fetch('https://api.cloudinary.com/v1_1/' + CONFIG.CLOUDINARY_CLOUD_NAME + '/image/upload', { method: 'POST', body: fd });
+    var j = {}; try { j = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + res.status));
+    el.style.color = '#22c55e'; el.textContent = '✅ Berfungsi (upload uji berhasil)';
+  } catch (e) {
+    el.style.color = '#ef4444'; el.textContent = '❌ ' + e.message;
+  }
+}
 
 // ============================================================
 // HELPER TAMBAHAN
